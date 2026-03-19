@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Resume Builder - AI Resume Builder{% endblock %}
+
+{% block content %}
+<section class="builder-page">
+    <div class="builder-header">
+        <h1>📝 {% if resume %}Edit{% else %}Create{% endif %} Resume</h1>
+        <p>Fill in your details and let AI enhance your resume</p>
+    </div>
+
+    <form id="resumeForm" class="resume-form">
+        {% if resume %}
+            <input type="hidden" id="resume_id" value="{{ resume.id }}">
+        {% endif %}
+
+        <!-- Resume Title & Template -->
+        <div class="form-section">
+            <h3><i class="fas fa-cog"></i> Resume Settings</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="title">Resume Title</label>
+                    <input type="text" id="title" name="title" 
+                           value="{{ resume.title if resume else '' }}"
+                           placeholder="e.g., Software Dev Resume">
+                </div>
+                <div class="form-group">
+                    <label>Choose Template</label>
+                    <div class="template-selector">
+                        <label class="template-option">
+                            <input type="radio" name="template" value="modern" 
+                                   {{ 'checked' if not resume or resume.template == 'modern' }}>
+                            <div class="template-thumb modern-thumb">
+                                <span>Modern</span>
+                            </div>
+                        </label>
+                        <label class="template-option">
+                            <input type="radio" name="template" value="classic"
+                                   {{ 'checked' if resume and resume.template == 'classic' }}>
+                            <div class="template-thumb classic-thumb">
+                                <span>Classic</span>
+                            </div>
+                        </label>
+                        <label class="template-option">
+                            <input type="radio" name="template" value="minimal"
+                                   {{ 'checked' if resume and resume.template == 'minimal' }}>
+                            <div class="template-thumb minimal-thumb">
+                                <span>Minimal</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Info -->
+        <div class="form-section">
+            <h3><i class="fas fa-user"></i> Personal Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="full_name">Full Name *</label>
+                    <input type="text" id="full_name" name="full_name" 
+                           value="{{ resume.full_name if resume else '' }}"
+                           placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" 
+                           value="{{ resume.email if resume else '' }}"
+                           placeholder="john@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" name="phone"
+                           value="{{ resume.phone if resume else '' }}"
+                           placeholder="+1 (555) 123-4567">
+                </div>
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location"
+                           value="{{ resume.location if resume else '' }}"
+                           placeholder="New York, NY">
+                </div>
+                <div class="form-group">
+                    <label for="linkedin">LinkedIn</label>
+                    <input type="url" id="linkedin" name="linkedin"
+                           value="{{ resume.linkedin if resume else '' }}"
+                           placeholder="linkedin.com/in/johndoe">
+                </div>
+                <div class="form-group">
+                    <label for="website">Website / Portfolio</label>
+                    <input type="url" id="website" name="website"
+                           value="{{ resume.website if resume else '' }}"
+                           placeholder="johndoe.dev">
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Title -->
+        <div class="form-section">
+            <h3><i class="fas fa-briefcase"></i> Target Role</h3>
+            <div class="form-group">
+                <label for="job_title">Desired Job Title *</label>
+                <input type="text" id="job_title" name="job_title"
+                       value="{{ resume.job_title if resume else '' }}"
+                       placeholder="Full Stack Developer" required>
+            </div>
+        </div>
+
+        <!-- Experience -->
+        <div class="form-section">
+            <h3><i class="fas fa-building"></i> Work Experience</h3>
+            <div class="form-group">
+                <label for="experience">Your Experience</label>
+                <textarea id="experience" name="experience" rows="8"
+                    placeholder="Company: ABC Corp&#10;Role: Software Developer&#10;Duration: Jan 2020 - Present&#10;- Built web applications using React&#10;- Led team of 5 developers&#10;- Increased site performance by 40%">{{ resume.experience if resume else '' }}</textarea>
+                <small class="form-hint">
+                    💡 AI will enhance your bullet points with strong action verbs
+                </small>
+            </div>
+        </div>
+
+        <!-- Education -->
+        <div class="form-section">
+            <h3><i class="fas fa-graduation-cap"></i> Education</h3>
+            <div class="form-group">
+                <label for="education">Education Details</label>
+                <textarea id="education" name="education" rows="4"
+                    placeholder="B.S. Computer Science&#10;MIT, 2020&#10;GPA: 3.8/4.0&#10;Relevant Coursework: Data Structures, Algorithms, ML">{{ resume.education if resume else '' }}</textarea>
+            </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="form-section">
+            <h3><i class="fas fa-cogs"></i> Skills</h3>
+            <div class="form-group">
+                <label for="skills">Your Skills (comma-separated)</label>
+                <textarea id="skills" name="skills" rows="3"
+                    placeholder="Python, JavaScript, React, Node.js, PostgreSQL, Docker, AWS, Git">{{ resume.skills if resume else '' }}</textarea>
+                <small class="form-hint">
+                    💡 AI will suggest additional relevant skills for your target role
+                </small>
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="form-section">
+            <h3><i class="fas fa-project-diagram"></i> Projects</h3>
+            <div class="form-group">
+                <label for="projects">Your Projects</label>
+                <textarea id="projects" name="projects" rows="5"
+                    placeholder="E-Commerce Platform - Built a full-stack online store with React, Node.js, and Stripe payments&#10;&#10;Chat Application - Real-time messaging app using Socket.io and MongoDB">{{ resume.projects if resume else '' }}</textarea>
+            </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="form-section">
+            <h3><i class="fas fa-certificate"></i> Certifications</h3>
+            <div class="form-group">
+                <label for="certifications">Certifications</label>
+                <textarea id="certifications" name="certifications" rows="3"
+                    placeholder="AWS Solutions Architect - 2023&#10;Google Professional Cloud Developer - 2022">{{ resume.certifications if resume else '' }}</textarea>
+            </div>
+        </div>
+
+        <!-- Languages -->
+        <div class="form-section">
+            <h3><i class="fas fa-language"></i> Languages</h3>
+            <div class="form-group">
+                <label for="languages">Languages</label>
+                <input type="text" id="languages" name="languages"
+                       value="{{ resume.languages if resume else '' }}"
+                       placeholder="English (Native), Spanish (Fluent), French (Basic)">
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="builder-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+                <i class="fas fa-magic"></i> Generate AI Resume
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" id="tipsBtn" onclick="getResumeTips()">
+                <i class="fas fa-lightbulb"></i> Get AI Tips
+            </button>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>🤖 AI is crafting your resume...</p>
+        </div>
+    </form>
+
+    <!-- AI Tips Modal -->
+    <div id="tipsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-lightbulb"></i> AI Resume Tips</h3>
+                <button onclick="closeTipsModal()" class="modal-close">&times;</button>
+            </div>
+            <div id="tipsContent" class="modal-body">
+                <!-- Tips will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume Preview -->
+    <section id="resumePreview" class="resume-preview hidden">
+        <div class="preview-header">
+            <h2>📄 Your AI-Generated Resume</h2>
+            <div class="preview-actions">
+                <button class="btn btn-success" onclick="downloadPDF()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="btn btn-primary" onclick="saveResume()">
+                    <i class="fas fa-save"></i> Save Resume
+                </button>
+                <button class="btn btn-secondary" onclick="editResume()">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+            </div>
+        </div>
+
+        <!-- Template Switcher -->
+        <div class="template-switcher">
+            <span>Switch Template:</span>
+            <button class="tmpl-btn active" data-template="modern" onclick="switchTemplate('modern')">Modern</button>
+            <button class="tmpl-btn" data-template="classic" onclick="switchTemplate('classic')">Classic</button>
+            <button class="tmpl-btn" data-template="minimal" onclick="switchTemplate('minimal')">Minimal</button>
+        </div>
+
+        <div id="resumeContent" class="resume-paper template-modern">
+            <!-- Resume renders here -->
+        </div>
+    </section>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Store generated resume data globally
+    let currentResumeData = null;
+    let currentTemplate = 'modern';
+</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

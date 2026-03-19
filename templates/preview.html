@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }} - Preview{% endblock %}
+
+{% block content %}
+<section class="preview-page">
+    <div class="preview-header">
+        <h2>📄 {{ resume.title }}</h2>
+        <div class="preview-actions">
+            <button class="btn btn-success" onclick="downloadPDF()">
+                <i class="fas fa-download"></i> Download PDF
+            </button>
+            <a href="{{ url_for('builder', resume_id=resume.id) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div id="resumeContent" class="resume-paper template-{{ resume.template }}">
+        <!-- Header -->
+        <div class="resume-header">
+            <h1 class="resume-name">{{ resume.full_name }}</h1>
+            <p class="resume-title">{{ resume.job_title }}</p>
+            <div class="resume-contact">
+                {% if resume.email %}<span>📧 {{ resume.email }}</span>{% endif %}
+                {% if resume.phone %}<span>📱 {{ resume.phone }}</span>{% endif %}
+                {% if resume.location %}<span>📍 {{ resume.location }}</span>{% endif %}
+                {% if resume.linkedin %}<span>🔗 {{ resume.linkedin }}</span>{% endif %}
+                {% if resume.website %}<span>🌐 {{ resume.website }}</span>{% endif %}
+            </div>
+        </div>
+
+        <!-- Summary -->
+        {% if resume.ai_summary or resume.summary %}
+        <div class="resume-section">
+            <h2 class="resume-section-title">Professional Summary</h2>
+            <p class="resume-section-content">{{ resume.ai_summary or resume.summary }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Experience -->
+        {% if resume.ai_experience or resume.experience %}
+        <div class="resume-section">
+            <h2 class="resume-section-title">Work Experience</h2>
+            <div class="resume-section-content">{{ resume.ai_experience or resume.experience }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Education -->
+        {% if resume.education %}
+        <div class="resume-section">
+            <h2 class="resume-section-title">Education</h2>
+            <div class="resume-section-content">{{ resume.education }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Skills -->
+        {% if resume.ai_skills or resume.skills %}
+        <div class="resume-section">
+            <h2 class="resume-section-title">Skills</h2>
+            <div class="skills-list">
+                {% for skill in (resume.ai_skills or resume.skills).split(',') %}
+                    <span class="skill-tag">{{ skill.strip() }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Projects -->
+        {% if resume.ai_projects or resume.projects %}
+        <div class="resume-section">
+            <h2 class="resume-section-title">Projects</h2>
+            <div class="resume-section-content">{{ resume.ai_projects or resume.projects }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Certifications -->
+        {% if resume.certifications %}
+        <div class="resume-section">
+            <h2 class="resume-section-title">Certifications</h2>
+            <div class="resume-section-content">{{ resume.certifications }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Languages -->
+        {% if resume.languages %}
+        <div class="resume-section">
+            <h2 class="resume-section-title">Languages</h2>
+            <div class="resume-section-content">{{ resume.languages }}</div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

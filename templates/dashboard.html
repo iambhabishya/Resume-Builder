@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AI Resume Builder{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="dashboard-header">
+        <div>
+            <h1>👋 Hello, {{ current_user.username }}!</h1>
+            <p>Manage your resumes</p>
+        </div>
+        <a href="{{ url_for('builder') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Resume
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <i class="fas fa-file-alt"></i>
+            <div>
+                <h3>{{ resumes|length }}</h3>
+                <p>Total Resumes</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-crown"></i>
+            <div>
+                <h3>{{ config.MAX_RESUMES_PER_USER - resumes|length }}</h3>
+                <p>Remaining Slots</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume List -->
+    <div class="resume-list">
+        <h2>📄 My Resumes</h2>
+        
+        {% if resumes %}
+            <div class="resume-grid">
+                {% for resume in resumes %}
+                <div class="resume-card" data-id="{{ resume.id }}">
+                    <div class="resume-card-header">
+                        <span class="template-badge {{ resume.template }}">
+                            {{ resume.template }}
+                        </span>
+                        <span class="resume-date">{{ resume.updated_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <h3>{{ resume.title }}</h3>
+                    <p class="resume-subtitle">{{ resume.job_title or 'No title' }}</p>
+                    <p class="resume-name">{{ resume.full_name }}</p>
+                    <div class="resume-card-actions">
+                        <a href="{{ url_for('builder', resume_id=resume.id) }}" 
+                           class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{{ url_for('preview', resume_id=resume.id) }}" 
+                           class="btn btn-sm btn-success">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <button class="btn btn-sm btn-danger" 
+                                onclick="deleteResume({{ resume.id }})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-file-circle-plus"></i>
+                <h3>No resumes yet</h3>
+                <p>Create your first AI-powered resume</p>
+                <a href="{{ url_for('builder') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Resume
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
